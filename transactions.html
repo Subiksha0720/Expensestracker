@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Transactions</h1>
+        <p>Manage your income and expenses.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <h2>Add New Transaction</h2>
+
+    <form method="POST" action="{{ url_for('add_transaction') }}" class="form-grid">
+
+        <div>
+            <label>Title</label>
+            <input type="text" name="title" placeholder="Example: Lunch" required maxlength="100">
+        </div>
+
+        <div>
+            <label>Amount (₹)</label>
+            <input type="number" name="amount" min="0.01" max="99999999.99" step="0.01" required>
+        </div>
+
+        <div>
+            <label>Transaction Type</label>
+            <select name="type" required>
+                <option value="Expense">Expense</option>
+                <option value="Income">Income</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Category</label>
+            <select name="category" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Rent">Rent</option>
+                <option value="Bills">Bills</option>
+                <option value="Salary">Salary</option>
+                <option value="Scholarship">Scholarship</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Payment Method</label>
+            <select name="payment_method">
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Debit Card</option>
+                <option>Credit Card</option>
+                <option>Bank Transfer</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Date</label>
+            <input type="date" name="transaction_date" value="{{ '' }}" id="transactionDate" required>
+        </div>
+
+        <div class="full-width">
+            <label>Description</label>
+            <textarea name="description" placeholder="Optional description"></textarea>
+        </div>
+
+        <div class="full-width">
+            <button type="submit" class="primary-btn">Save Transaction</button>
+        </div>
+
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Transaction History</h2>
+
+    <form method="GET" class="filter-form">
+        <input type="text" name="search" placeholder="Search title..." value="{{ search }}">
+
+        <select name="type">
+            <option value="">All Types</option>
+            <option value="Income" {% if trans_type == 'Income' %}selected{% endif %}>Income</option>
+            <option value="Expense" {% if trans_type == 'Expense' %}selected{% endif %}>Expense</option>
+        </select>
+
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in ['Food','Travel','Shopping','Education','Entertainment','Healthcare','Rent','Bills','Salary','Scholarship','Other'] %}
+            <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+
+        <button class="primary-btn" type="submit">Filter</button>
+        <a class="secondary-btn" href="{{ url_for('transactions') }}">Clear</a>
+    </form>
+
+    {% if records %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in records %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.transaction_date }}</td>
+                    <td class="{{ 'green' if item.type == 'Income' else 'red' }}">{{ item.type }}</td>
+                    <td>₹{{ "%.2f"|format(item.amount) }}</td>
+                    <td>
+                        <details>
+                            <summary class="edit-link">Edit</summary>
+                            <form method="POST" action="{{ url_for('edit_transaction', tid=item.transaction_id) }}" class="edit-form">
+                                <input name="title" value="{{ item.title }}" required maxlength="100">
+                                <input type="number" name="amount" value="{{ item.amount }}" min="0.01" step="0.01" required>
+                                <select name="type">
+                                    <option value="Income" {% if item.type == 'Income' %}selected{% endif %}>Income</option>
+                                    <option value="Expense" {% if item.type == 'Expense' %}selected{% endif %}>Expense</option>
+                                </select>
+                                <input name="category" value="{{ item.category }}" required maxlength="50">
+                                <input type="date" name="transaction_date" value="{{ item.transaction_date }}" required>
+                                <button class="primary-btn">Update</button>
+                            </form>
+                        </details>
+
+                        <form method="POST" action="{{ url_for('delete_transaction', tid=item.transaction_id) }}" onsubmit="return confirm('Delete this transaction?')">
+                            <button class="delete-btn" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">No transactions found.</div>
+    {% endif %}
+</section>
+
+{% endblock %}

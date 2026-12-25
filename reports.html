@@ -1,0 +1,79 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Financial Reports</h1>
+        <p>Understand your income and spending habits.</p>
+    </div>
+</div>
+
+<div class="content-grid">
+
+    <section class="panel">
+        <h2>Category-wise Expenses</h2>
+
+        {% if categories %}
+            <canvas id="reportPieChart"></canvas>
+            <script>
+                window.reportLabels = {{ categories | map(attribute='category') | list | tojson }};
+                window.reportValues = {{ categories | map(attribute='total') | list | tojson }};
+            </script>
+        {% else %}
+            <div class="empty-state">No expense data available for this month.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Monthly Income vs Expenses</h2>
+
+        {% if monthly %}
+            <canvas id="monthlyChart"></canvas>
+            <script>
+                window.monthLabels = {{ monthly | map(attribute='month') | list | tojson }};
+                window.monthIncome = {{ monthly | map(attribute='income') | list | tojson }};
+                window.monthExpenses = {{ monthly | map(attribute='expenses') | list | tojson }};
+            </script>
+        {% else %}
+            <div class="empty-state">No monthly data available.</div>
+        {% endif %}
+    </section>
+
+</div>
+
+<section class="panel">
+    <h2>Monthly Summary</h2>
+
+    {% if monthly %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Income</th>
+                    <th>Expenses</th>
+                    <th>Difference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in monthly %}
+                <tr>
+                    <td>{{ item.month }}</td>
+                    <td class="green">₹{{ "%.2f"|format(item.income) }}</td>
+                    <td class="red">₹{{ "%.2f"|format(item.expenses) }}</td>
+                    <td>₹{{ "%.2f"|format(item.income - item.expenses) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">No report data available.</div>
+    {% endif %}
+</section>
+
+{% endblock %}
